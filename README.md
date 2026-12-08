@@ -1,1 +1,1 @@
-# Historie-vesmiru
+https://github.com/BioBrejn/Historie-vesmiru/blob/main/index.html
