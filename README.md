@@ -1,1 +1,1 @@
-[Historie vesmíru] (https://github.com/BioBrejn/Historie-vesmiru/blob/main/index.html)
+[Historie vesmíru](https://biobrejn.github.io/Historie-vesmiru/)
