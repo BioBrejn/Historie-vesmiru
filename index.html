@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Detektivové hlubokého času | BioBrejn</title>
+<style>
+:root{--g:#2F6B22;--p:#9B3D75;--ink:#1f2a24;--mut:#5d6a63;--bg:#FBF5F9;--line:#E4CDDE}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+main{max-width:760px;margin:auto;padding:16px}
+h1{font-size:1.6rem;margin:.4em 0}h1 span{color:var(--p)}h2{color:var(--g);font-size:1.25rem;margin-top:0}h3{font-size:1.02rem;margin:1.2em 0 .4em}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0}
+button{font:inherit;border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:6px 14px;cursor:pointer;color:var(--ink)}
+button.on{background:var(--g);border-color:var(--g);color:#fff}
+section{display:none;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+section.on{display:block}
+svg{width:100%;height:auto;display:block;background:#fff;touch-action:manipulation}
+svg text{font:17px system-ui,sans-serif;fill:var(--mut)}
+input[type=range]{width:100%;accent-color:#E079B8}
+.q{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.q button{display:block;width:100%;text-align:left;border-radius:12px;margin:6px 0}
+.q button.ok{background:#e6f4e2;border-color:var(--g)}.q button.no{background:#fde9f6;border-color:var(--p)}
+.ex{display:none;background:#FBF5F9;border-radius:12px;padding:10px 12px;margin-top:6px}
+.fb{background:#FBF5F9;border-radius:12px;padding:10px 12px;margin:10px 0}
+.row{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+table{border-collapse:collapse;width:100%;font-size:.82rem}td,th{border:1px solid var(--line);padding:5px 3px;text-align:center}
+td.pick{cursor:pointer}.wrap{overflow-x:auto}
+small{color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+<h1>Detektivové <span>hlubokého času</span></h1>
+<p>Historie vesmíru, Sluneční soustavy a života na Zemi. Pět stanic, pět druhů důkazů a na konci společná časová osa. U každé nejdřív zkoumej data a teprve potom odpovídej.</p>
+<nav id="nav"></nav>
+
+<section data-t="1 Stáří vesmíru">
+<h2>1. Jak rychle se vesmír rozpíná?</h2>
+<p>24 galaxií se vzdáleností určenou pomocí cefeid (HST Key Project). Nastav sklon přímky procházející počátkem tak, aby co nejlépe vystihovala data. Sklon je Hubbleova konstanta H<sub>0</sub>.</p>
+<svg id="hub" viewBox="0 0 600 360"></svg>
+<input type="range" id="h0" min="30" max="130" value="40" aria-label="Hubbleova konstanta">
+<div class="fb" id="hfb"></div>
+<button id="hfit">Ukázat výpočet metodou nejmenších čtverců</button>
+<div class="fb" id="hres" hidden></div>
+<small>Data: Freedman a kol. (2001), ApJ 553: 47, tab. 4 (vzdálenost D<sub>0</sub>) a tab. 5 (rychlost V<sub>Shapley</sub>, opravená o lokální proudění).</small>
+<div class="quiz"></div>
+</section>
+
+<section data-t="2 Spektra">
+<h2>2. Z čeho je hvězda, na kterou nikdy nepoletíme?</h2>
+<p>Atom pohlcuje jen fotony, jejichž energie odpovídá rozdílu jeho energetických hladin. Ve spojitém spektru hvězdy proto chybějí přesně určené vlnové délky: <b>absorpční čáry</b>. Každý prvek (a ion) má vlastní „čárový kód“.</p>
+<p><b>Postup:</b> vyber objekt, potom zapínej laboratorní spektra. Prvek je přítomen, pokud se v objektu najdou <b>všechny</b> jeho zobrazené čáry. Jedna shoda nestačí.</p>
+<div class="row" id="stars"></div>
+<svg id="spec" viewBox="0 0 600 170"></svg>
+<div class="row" id="els"></div>
+<div id="zbox" hidden><label>Posuv z = <b id="zv">0.000</b></label><input type="range" id="z" min="0" max="80" value="0"><small>Čáry galaxie jsou posunuté. Posouvej laboratorní čáry, dokud nesednou: λ<sub>poz</sub> = λ<sub>lab</sub> (1 + z).</small></div>
+<button id="scheck">Zkontrolovat výběr</button>
+<div class="fb" id="sfb">Klepnutím do spektra odečteš vlnovou délku.</div>
+<div class="fb" id="vbox" hidden><b>Jak rychle se galaxie vzdaluje?</b>
+<p>1. Najdi nejvýraznější čáru vodíku Hα. V laboratoři má λ<sub>lab</sub> = 656,3 nm. Klepni na ni ve spektru galaxie a odečti λ<sub>poz</sub>.<br>
+2. Spočítej z = (λ<sub>poz</sub> − λ<sub>lab</sub>) / λ<sub>lab</sub>.<br>
+3. Spočítej v ≈ c · z, kde c = 300 000 km/s.</p>
+<label>v = <input id="vin" inputmode="numeric" size="8" style="font:inherit"> km/s</label> <button id="vcheck">Ověřit</button>
+<p id="vfb"></p></div>
+<small>Modelová (syntetická) spektra se skutečnými laboratorními vlnovými délkami vybraných čar. Hloubky čar jsou zjednodušené.</small>
+<div class="quiz"></div>
+</section>
+
+<section data-t="3 Olovo">
+<h2>3. Jak stará je Sluneční soustava?</h2>
+<p><sup>238</sup>U se rozpadá na <sup>206</sup>Pb a <sup>235</sup>U (rychleji) na <sup>207</sup>Pb. <sup>204</sup>Pb radioaktivním rozpadem nevzniká. Stejně stará tělesa se stejným počátečním olovem a různým poměrem U/Pb leží na přímce, <b>izochroně</b>. Její sklon závisí jen na čase.</p>
+<p>Přímka prochází troilitem z meteoritu Canyon Diablo (téměř bez uranu, tedy přibližně počáteční olovo). Posouvej stáří, dokud neprojde ostatními meteority.</p>
+<svg id="pb" viewBox="0 0 600 360"></svg>
+<input type="range" id="age" min="100" max="600" value="200" aria-label="Stáří">
+<div class="fb" id="pfb"></div>
+<h3>Poločas rozpadu: dvoje hodiny s různou rychlostí</h3>
+<p>Poločas je doba, za kterou se rozpadne polovina jader: <sup>238</sup>U 4,468 mld. let, <sup>235</sup>U 0,704 mld. let. Platí N/N<sub>0</sub> = (1/2)<sup>t/T</sup>. Posuvník stáří nahoře hýbe i tímto grafem.</p>
+<svg id="dec" viewBox="0 0 600 350"></svg>
+<div class="fb" id="dfb"></div>
+<h3>Co říká směrnice přímky?</h3>
+<p>Směrnice je poměr <b>přírůstků</b> <sup>207</sup>Pb a <sup>206</sup>Pb, které vznikly rozpadem od vzniku těles:</p>
+<p style="text-align:center">m = Δ<sup>207</sup>Pb / Δ<sup>206</sup>Pb = (1/137,88) · (e<sup>λ235·t</sup> − 1) / (e<sup>λ238·t</sup> − 1), kde λ = ln 2 / T</p>
+<p>Číslo 1/137,88 je dnešní poměr <sup>235</sup>U/<sup>238</sup>U. Jedinou neznámou je čas <i>t</i>. Množství uranu v jednotlivých meteoritech určuje, <b>jak daleko</b> po přímce bod leží, ne její sklon. Strmější přímka znamená starší tělesa.</p>
+<small>Data: Patterson (1956), Geochim. Cosmochim. Acta 10: 230. Výpočet s moderními rozpadovými konstantami a <sup>238</sup>U/<sup>235</sup>U = 137,88.</small>
+<div class="quiz"></div>
+</section>
+
+<section data-t="4 Kyslík">
+<h2>4. Kdy se v atmosféře objevil kyslík?</h2>
+<p>Δ<sup>33</sup>S měří odchylku od běžné, na hmotnosti závislé frakcionace izotopů síry. Výrazné nenulové hodnoty vznikají fotolýzou SO<sub>2</sub> ultrafialovým zářením v atmosféře téměř bez O<sub>2</sub> a bez ozonu. Najdi v záznamu zlom a nastav na něj svislou čáru.</p>
+<svg id="ox" viewBox="0 0 600 352"></svg>
+<input type="range" id="ot" min="0" max="200" value="30" aria-label="Hranice v čase">
+<div class="fb" id="ofb"></div>
+<small><b>Naměřená data:</b> 10 315 analýz se stářím 3,8 až 1,8 mld. let z databáze Uveges a kol. (2023), Nat. Commun. 14: 279, <a href="https://github.com/buveges/Sulfur-MSI-Database">zdroj dat</a>, článek pod licencí <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Upraveno: vybrán časový interval, hodnoty zaokrouhleny a překrývající se body sloučeny. Vodorovně je průměr publikovaného rozmezí stáří. Viz též Farquhar a kol. (2000), Science 289: 756.</small>
+<div class="quiz"></div>
+</section>
+
+<section data-t="6 Domény">
+<h2>5. Postav strom života jako Woese a Fox</h2>
+<p>S<sub>AB</sub> vyjadřuje podobnost katalogů oligonukleotidů z rRNA malé ribozomální podjednotky (1 = shodné). Klepni na <b>nejvyšší</b> hodnotu v tabulce. Obě skupiny se spojí a hodnoty se zprůměrují (metoda UPGMA). Opakuj, dokud nezůstane jeden strom.</p>
+<div class="wrap" id="mx"></div>
+<div class="fb" id="tfb">Začni nejpodobnější dvojicí.</div>
+<svg id="tree" viewBox="0 0 600 270"></svg>
+<div class="fb" id="tsum" hidden>
+<h3>Kam organizmy patří a proč?</h3>
+<p>Spojoval(a) jsi je podle <b>podobnosti</b> jejich rRNA: čím vyšší S<sub>AB</sub>, tím víc společných úseků sekvence a tím bližší příbuznost, kterou z toho usuzujeme. Strom tedy nevznikl podle vzhledu buněk.</p>
+<p><b>Eukarya</b> (S<sub>AB</sub> mezi sebou 0,29): <i>Saccharomyces cerevisiae</i> (kvasinka, houby) a <i>Lemna minor</i> (okřehek, rostliny). Vypadají zcela odlišně, přesto jsou si podobnější než s kterýmkoli prokaryotem.</p>
+<p><b>Bacteria</b> (0,25): <i>Escherichia coli</i> (gramnegativní, Pseudomonadota) a <i>Bacillus firmus</i> (grampozitivní, Bacillota; dnes <i>Cytobacillus firmus</i>).</p>
+<p><b>Archaea</b> (0,51): oba metanogeny (Methanobacteriota). Bez jádra vypadají jako bakterie, ale s bakteriemi mají S<sub>AB</sub> jen 0,11 až 0,13. Odlišnost potvrzují i další znaky: éterové lipidy s izoprenoidními řetězci a buněčná stěna bez peptidoglykanu.</p>
+<p><b>Mezi doménami</b> jsou průměrné podobnosti jen asi 0,07 až 0,12, tedy mnohem nižší než uvnitř skupin. Právě tento rozdíl vymezuje tři linie.</p>
+</div>
+<button id="treset">Začít znovu</button><br>
+<small>Data: Woese &amp; Fox (1977), PNAS 74: 5088, tab. 1 (výběr 6 z 13 organizmů). Methanobacterium ruminantium se dnes jmenuje Methanobrevibacter ruminantium, M. thermoautotrophicum je Methanothermobacter thermautotrophicus.</small>
+<div class="quiz"></div>
+</section>
+<section data-t="Časová osa">
+<h2>Slož to do jednoho příběhu</h2>
+<p>Napiš stáří v miliardách let před dneškem. Využij výsledky ze stanic, u života a eukaryot to, co víš z kapitol.</p>
+<div id="tl"></div>
+<button id="tlgo">Zobrazit na ose</button>
+<div class="fb" id="tlfb" hidden></div>
+<svg id="axis" viewBox="0 0 600 330"></svg>
+<div class="quiz"></div>
+</section>
+</main>
+<script>
+(()=>{
+const $=s=>document.querySelector(s), NS='http://www.w3.org/2000/svg';
+const el=(p,t,a,txt)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(txt!=null)e.textContent=txt;p.appendChild(e);return e};
+const btn=(p,t,f)=>{const b=document.createElement('button');b.type='button';b.innerHTML=t;b.onclick=()=>f(b);p.appendChild(b);return b};
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const secs=[...document.querySelectorAll('section')];
+secs.forEach((s,i)=>{const b=btn($('#nav'),s.dataset.t.replace(/^6/,'5'),()=>show(i))});
+function show(i){secs.forEach((s,j)=>s.classList.toggle('on',i===j));[...$('#nav').children].forEach((b,j)=>b.classList.toggle('on',i===j))}
+show(0);
+
+// otázky: první možnost je správná, pořadí se míchá
+const Q0=[
+[['Proč je 1/H₀ jen přibližný odhad stáří vesmíru?',['Rychlost rozpínání se v čase měnila','Galaxie se ve skutečnosti nevzdalují','Cefeidy jsou starší než vesmír'],'1/H₀ by bylo přesné jen při stálé rychlosti. Hmota rozpínání brzdila, temná energie ho později zrychluje. Dnešní spor (Hubble tension): Planck 2018 dává asi 67,4, SH0ES (Riess a kol. 2022) asi 73 km/s/Mpc.'],
+ ['Proč body kolem přímky tolik kolísají?',['Galaxie mají i vlastní pohyb vlivem gravitace okolí','H₀ má pro každou galaxii jinou hodnotu','Vesmír se rozpíná jen v některých směrech'],'Blízko od nás je pekuliární rychlost srovnatelná s rychlostí rozpínání. Proto se H₀ měří i na mnohem vzdálenějších objektech.'],
+ ['Když se vesmír rozpíná, proč se k nám galaxie v Andromedě blíží?',['V Místní skupině převládá gravitace nad rozpínáním','Vesmír se v okolí Andromedy smršťuje, protože je starší','Andromeda vznikla až po skončení rozpínání'],'Andromeda má modrý posuv a k Sluneční soustavě se blíží rychlostí asi 300 km/s. Gravitačně vázané soustavy, jako je Místní skupina, se s rozpínáním vesmíru nezvětšují. Hubbleův vztah se projeví až na větších vzdálenostech.']],
+[['V horké hvězdě vidíš čáry He, v Slunci ve fotosférickém spektru ne. Co z toho plyne?',['Na vzbuzení čar He je fotosféra Slunce příliš chladná','Slunce neobsahuje helium','Helium ve Slunci kleslo do jádra a zmizelo'],'Chybějící čára neznamená chybějící prvek. Záleží na teplotě (obsazení hladin a ionizaci). Cecilia Payne (1925) tak ukázala, že hvězdy jsou hlavně z vodíku a helia. Helium bylo ve Slunci objeveno roku 1868 v čáře chromosféry.'],
+ ['Který z hledaných prvků vznikl převážně v prvních minutách po velkém třesku (spolu s vodíkem)?',['Helium','Sodík','Hořčík','Železo'],'Primordiální nukleosyntéza dala hlavně H a He. Na, Mg, Ca a Fe vznikly až ve hvězdách a při jejich explozích.']],
+[['Proč nedatujeme vznik Země přímo z nejstarší pozemské horniny?',['Původní kůra byla přetavena a recyklována','Na Zemi není uran','Rozpadová konstanta je na Zemi jiná'],'Meteority zachovaly záznam z doby vzniku Sluneční soustavy. Dnešní hodnota z inkluzí bohatých na Ca a Al (CAI) je asi 4,567 miliardy let.'],
+ ['Patterson uvedl 4,55 mld. let, tvá přímka dá o něco méně. Proč?',['Od roku 1956 se zpřesnily rozpadové konstanty','Meteority mezitím omládly','Izochrona nesmí být přímka'],'Stejná naměřená data s jinými konstantami dávají jiné stáří. Přesnost data závisí i na přesnosti „hodin“.'],
+ ['Proč je dnes ²³⁵U tak málo ve srovnání s ²³⁸U?',['Má kratší poločas, takže se ho rozpadlo mnohem víc','Vznikl až dlouho po vzniku Země','Rozpadá se na ²³⁸U'],'Za dobu existence Sluneční soustavy uplynul asi 1 poločas ²³⁸U, ale přes 6 poločasů ²³⁵U. Zbyla zhruba polovina prvního a jen asi 1 % druhého.']],
+[['Co nejpříměji dokládá zmizení velkých hodnot Δ³³S?',['Nárůst O₂ a vznik ozonové clony','Vznik prvních živých buněk','Konec vulkanizmu'],'Great Oxidation Event, zhruba před 2,4 až 2,3 miliardami let. Život i oxygenní fotosyntéza jsou starší než tento zlom (kdy přesně fotosyntéza vznikla, se dosud diskutuje).']],
+[['Co Woese a Fox z těchto čísel vyvodili?',['Metanogeny tvoří samostatnou linii, odlišnou od bakterií i eukaryot','Metanogeny jsou zvláštní grampozitivní bakterie','Eukaryota vznikla z E. coli'],'Tak byla rozpoznána archaebacteria, dnes Archaea.'],
+ ['Co znamená vyšší hodnota S_AB?',['Větší podobnost katalogů rRNA, tedy pravděpodobně bližší příbuznost','Větší evoluční vzdálenost','Větší velikost ribozomu'],'S_AB je míra podobnosti od 0 do 1, ne vzdálenost. Proto se jako první spojuje dvojice s nejvyšším číslem.'],
+ ['Jsou domény života tři, nebo dvě?',['Novější fylogenomika podporuje vznik eukaryot uvnitř archeí (dvě domény)','Asgardská archea prokázala, že eukaryota jsou bakterie','Rozhodl to už definitivně rok 1977'],'Williams a kol. (2020), Nat. Ecol. Evol. 4: 138. Eukaryota se větví uvnitř archeí, nejblíže k asgardským. Podle syntrofické teorie k nim přispěly i bakterie.']]];
+const W=[
+['Jak moc tomu věříš? Co nejvíc omezuje přesnost H₀ z těchto 24 galaxií?',['Jsou blízko, takže vlastní pohyby galaxií tvoří velký šum','Cefeidy nemění jasnost','24 bodů nelze proložit přímkou'],'Navíc se chyba ve vzdálenostech (kalibrace cefeid) přenese přímo do H₀.'],
+['Jak moc tomu věříš? Čára v laboratoři sedí s jedinou čarou ve spektru. Co teď?',['Hledat další čáry téhož prvku, jedna shoda nestačí','Prvek je tím prokázán','Spektrum je chybné'],'Čáry různých prvků mohou ležet blízko sebe. Část čar navíc vzniká až v zemské atmosféře.'],
+['Jak moc tomu věříš? Na jakém předpokladu stojí izochrona?',['Tělesa vznikla současně se stejným izotopovým složením olova a pak zůstala uzavřená','Všechny meteority mají stejně uranu','Olovo 204 vzniká rozpadem uranu'],'Kdyby se uran nebo olovo později přidávaly či ubíraly, body by z přímky utekly nebo by dávaly zavádějící stáří.'],
+['Jak moc tomu věříš? I po zlomu najdeš několik nenulových hodnot. Proč nemusejí znamenat návrat atmosféry bez kyslíku?',['Zvětráváním se stará síra se signálem může dostat do mladších hornin','Δ³³S po zlomu měří teplotu','Mladší vzorky nelze analyzovat'],'Tomu se říká paměť kůry (crustal memory effect). Uveges a kol. (2023) ji odhadli jako malou, nejvýš asi 0,5 ‰, a část pozdějších výkyvů vysvětlují krátkými návraty k anoxii. Roli hraje i přesnost datování a to, že vzorky nepokrývají čas ani kontinenty rovnoměrně.'],
+['Jak moc tomu věříš? Která slabina platí pro náš strom?',['Vychází z jediné molekuly a jen šesti organizmů','rRNA mají jen některé buňky','UPGMA nepředpokládá nic o rychlosti evoluce'],'UPGMA předpokládá stejnou rychlost evoluce ve všech větvích. Dnes se používají desítky proteinů, mnohem více taxonů a modely substitucí.']];
+const Q=Q0.map((a,i)=>a.concat([W[i]])).concat([[]]);
+secs.forEach((s,i)=>Q[i].forEach(([q,o,x])=>{const d=document.createElement('div');d.className='q';d.innerHTML='<b>'+q+'</b>';s.querySelector('.quiz').appendChild(d);
+ const ex=document.createElement('div');ex.className='ex';ex.textContent=x;
+ shuffle(o.map((t,k)=>({t,c:k===0}))).forEach(a=>{const b=btn(d,a.t,()=>{d.querySelectorAll('button').forEach(y=>{y.disabled=true;if(y.dataset.correct==='true')y.classList.add('ok')});if(!a.c)b.classList.add('no');ex.style.display='block'});b.dataset.correct=a.c});
+ d.appendChild(ex)}));
+
+function axes(svg,xm,ym,xs,ys,xl,yl,ymin=0){const X=v=>55+v/xm*525,Y=v=>310-(v-ymin)/(ym-ymin)*290;
+ el(svg,'path',{d:'M55 20V310H580',stroke:'#9aa',fill:'none'});
+ for(let v=0;v<=xm;v+=xs)el(svg,'text',{x:X(v),y:326,'text-anchor':'middle'},v);
+ for(let v=ymin;v<=ym;v+=ys)el(svg,'text',{x:48,y:Y(v)+4,'text-anchor':'end'},v);
+ el(svg,'text',{x:317,y:346,'text-anchor':'middle'},xl);el(svg,'text',{x:14,y:165,transform:'rotate(-90 14 165)','text-anchor':'middle'},yl);return [X,Y]}
+
+// 1 Hubble
+const G=[[2.02,133],[9.12,664],[16.14,1794],[17.22,1594],[20.89,1473],[3.13,278],[11.22,714],[11.43,882],[3.55,80],[13.68,772],[9.33,642],[9.86,768],[6.55,609],[14.32,1433],[16.6,619],[14.52,1424],[15,1384],[14.79,1444],[14.45,1423],[20.99,1403],[11.91,1103],[4.53,318],[3.25,232],[14.52,999]];
+{const s=$('#hub'),[X,Y]=axes(s,25,2500,5,500,'vzdálenost (Mpc)','rychlost (km/s)');
+ G.forEach(([d,v])=>el(s,'circle',{cx:X(d),cy:Y(v),r:4.5,fill:'#449133'}));
+ const ln=el(s,'line',{x1:X(0),y1:Y(0),stroke:'#E079B8','stroke-width':2.5});
+ const up=()=>{const H=+$('#h0').value,d=Math.min(25,2500/H);ln.setAttribute('x2',X(d));ln.setAttribute('y2',Y(H*d));
+  $('#hfb').innerHTML='H<sub>0</sub> = <b>'+H+'</b> km/s/Mpc → 1/H<sub>0</sub> = <b>'+(977.8/H).toFixed(1)+'</b> mld. let'};
+ $('#h0').oninput=up;up();
+ $('#hfit').onclick=()=>{const H=G.reduce((a,[d,v])=>a+d*v,0)/G.reduce((a,[d])=>a+d*d,0);const r=$('#hres');r.hidden=false;
+  r.textContent='Neváženým proložením těchto 24 bodů vychází H₀ ≈ '+H.toFixed(0)+' km/s/Mpc. Autoři pro cefeidový diagram 23 galaxií uvádějí 75 ± 10 a jako celkový výsledek projektu 72 ± 8. Výběr bodů a jejich vážení výsledek mění.'}}
+
+// 2 spektra
+const E={'H':[410.17,434.05,486.13,656.28],'He':[447.15,501.57,587.56,667.82],'Na':[589.00,589.59],'Mg':[516.73,517.27,518.36],'Ca⁺':[393.37,396.85],'Fe':[438.35,495.76,527.04]};
+const S=[{n:'Hvězda A',who:'Spica (α Virginis), nejjasnější hvězda souhvězdí Panny. Spektrální typ B1, horká modrá hvězda (ve skutečnosti těsná dvojhvězda).',e:{'H':.55,'He':.65}},{n:'Hvězda B',who:'Vega (α Lyrae), vrchol letního trojúhelníku. Spektrální typ A0, proto má tak výrazné čáry vodíku.',e:{'H':.9,'Ca⁺':.3}},{n:'Hvězda C',who:'α Centauri A, nejjasnější složka nejbližšího hvězdného systému. Spektrální typ G2, stejný jako Slunce.',e:{'H':.55,'Ca⁺':.9,'Na':.7,'Mg':.7,'Fe':.55}},{n:'Vzdálená galaxie',e:{'H':.6,'Ca⁺':.8,'Na':.6,'Mg':.6},z:.040}];
+let cur=0,sel=new Set();
+const col=w=>{const h=w<440?270-(w-380)*.5:w<490?240-(w-440)*1.2:w<580?180-(w-490)*1.33:Math.max(0,60-(w-580)*1.2);return 'hsl('+h+',90%,'+(w<400?38:52)+'%)'};
+const WX=w=>20+(w-380)/340*560;
+function draw(){const s=$('#spec'),st=S[cur],z=st.z?+$('#z').value/1000:0;s.innerHTML='';
+ for(let w=380;w<720;w+=1)el(s,'rect',{x:WX(w),y:20,width:2.2,height:60,fill:col(w)});
+ for(const k in st.e)E[k].forEach(w=>{const o=w*(1+(st.z||0));el(s,'rect',{x:WX(o)-1.1,y:20,width:2.2,height:60,fill:'#000',opacity:Math.min(1,st.e[k]+.1)})});
+ el(s,'text',{x:20,y:14},st.n);
+ el(s,'rect',{x:20,y:92,width:560,height:44,fill:'#14181a'});
+ sel.forEach(k=>E[k].forEach(w=>{const o=w*(1+z);el(s,'line',{x1:WX(o),x2:WX(o),y1:92,y2:136,stroke:col(w),'stroke-width':2})}));
+ el(s,'text',{x:20,y:150},'laboratoř: '+([...sel].join(', ')||'nic nevybráno'));
+ for(let w=400;w<=700;w+=50)el(s,'text',{x:WX(w),y:166,'text-anchor':'middle'},w+' nm')}
+S.forEach((st,i)=>btn($('#stars'),st.n,()=>pick(i)));
+function pick(i){cur=i;sel.clear();$('#vbox').hidden=true;$('#vin').value='';$('#vfb').textContent='';[...$('#stars').children].forEach((b,j)=>b.classList.toggle('on',i===j));[...$('#els').children].forEach(b=>b.classList.remove('on'));$('#zbox').hidden=!S[i].z;$('#z').value=0;$('#zv').textContent='0.000';$('#sfb').textContent='Klepnutím do spektra odečteš vlnovou délku.';draw()}
+Object.keys(E).forEach(k=>btn($('#els'),k,b=>{sel.has(k)?sel.delete(k):sel.add(k);b.classList.toggle('on');draw()}));
+$('#spec').onclick=e=>{const r=$('#spec').getBoundingClientRect(),x=(e.clientX-r.left)/r.width*600,w=380+(x-20)/560*340;if(w<380||w>720)return;const st=S[cur];let best=null;
+ for(const k in st.e)E[k].forEach(l=>{const o=l*(1+(st.z||0));if(Math.abs(o-w)<=6&&(best===null||Math.abs(o-w)<Math.abs(best-w)))best=o});
+ $('#sfb').textContent=best===null?'V tomto místě žádná čára není (asi '+w.toFixed(0)+' nm).':'Čára na '+best.toFixed(1).replace('.',',')+' nm'};
+$('#z').oninput=()=>{$('#zv').textContent=(+$('#z').value/1000).toFixed(3);draw()};
+$('#scheck').onclick=()=>{const st=S[cur],need=Object.keys(st.e),miss=need.filter(k=>!sel.has(k)).length,extra=[...sel].filter(k=>!st.e[k]);
+ let m;if(miss||extra.length){m='Ještě ne. Chybí ti prvků: '+miss+'.'+(extra.length?' Navíc máš: '+extra.join(', ')+'.':'')}
+ else if(st.z){const z=+$('#z').value/1000;m=Math.abs(z-st.z)<.0025?'Správně, prvky i posuv sedí. Teď níže spočítej rychlost vzdalování.':'Prvky sedí, ale čáry ještě nejsou na svých místech. Dolaď z.'}
+ else m='Správně: '+need.join(', ')+'. Tvoje hvězda: '+st.who;$('#sfb').textContent=m;if(st.z&&!miss&&!extra.length&&Math.abs(+$('#z').value/1000-st.z)<.0025)$('#vbox').hidden=false};
+$('#vcheck').onclick=()=>{const v=parseFloat($('#vin').value.replace(/\s/g,'').replace(',','.'));$('#vfb').textContent=Math.abs(v-12000)<=600?'Správně: z ≈ 0,040 a v ≈ 12 000 km/s. Při H₀ = 70 km/s/Mpc vychází vzdálenost d = v / H₀ ≈ 170 Mpc. Vztah v ≈ cz platí jen pro malá z a posuv tu způsobuje hlavně rozpínání samotného prostoru.':'Zatím ne. Zkontroluj, že máš λ čáry Hα (klepni přímo na ni, hodnota se ukáže nad výpočtem) a že dělíš laboratorní hodnotou.'};
+pick(0);
+
+// 3 Pb-Pb
+const M=[['Nuevo Laredo',50.28,34.86],['Forest City',19.27,15.95],['Modoc',19.48,15.76],['Henbury',9.55,10.38],['Canyon Diablo',9.46,10.34]];
+{const s=$('#pb'),[X,Y]=axes(s,60,40,10,10,'²⁰⁶Pb / ²⁰⁴Pb','²⁰⁷Pb / ²⁰⁴Pb');
+ const ln=el(s,'line',{stroke:'#E079B8','stroke-width':2});
+ M.forEach(([n,x,y],i)=>{el(s,'circle',{cx:X(x),cy:Y(y),r:4.5,fill:'#449133'});if(i<3)el(s,'text',{x:X(x)+(i==0?-8:6),y:Y(y)+(i==1?-7:i==2?16:-6),'text-anchor':i==0?'end':'start'},n)});
+ el(s,'text',{x:X(10),y:Y(5)},'Canyon Diablo, Henbury');
+ const slope=t=>(Math.exp(9.8485e-10*t)-1)/(Math.exp(1.55125e-10*t)-1)/137.88;
+ const up=()=>{const t=$('#age').value*1e7,m=slope(t),f=x=>10.34+m*(x-9.46),x2=Math.min(60,9.46+(40-10.34)/m);
+  ln.setAttribute('x1',X(9.46));ln.setAttribute('y1',Y(10.34));ln.setAttribute('x2',X(x2));ln.setAttribute('y2',Y(f(x2)));
+  const rms=Math.sqrt(M.slice(0,3).reduce((a,[,x,y])=>a+(y-f(x))**2,0)/3);
+  $('#pfb').innerHTML='Stáří <b>'+(t/1e9).toFixed(2)+'</b> mld. let, sklon '+m.toFixed(3)+', průměrná odchylka '+rms.toFixed(2)+(t>=4.46e9&&t<=4.54e9?' ✅ <b>Izochrona sedí.</b>':'')};
+ $('#age').oninput=up;up()}
+
+// 3b rozpad
+{const s=$('#dec'),[X,Y]=axes(s,6,100,1,25,'uplynulý čas (mld. let)','zbývá jader (%)');
+ const T=[[4.468,'#449133','²³⁸U'],[.704,'#E079B8','²³⁵U']];
+ T.forEach(([h2,c,n],i)=>{let d='';for(let t=0;t<=6.001;t+=.05)d+=(d?'L':'M')+X(t)+' '+Y(100*Math.pow(.5,t/h2));el(s,'path',{d,stroke:c,'stroke-width':2.5,fill:'none'});el(s,'text',{x:i?X(.9):X(3.2),y:i?Y(44):Y(68)},n)});
+ const ln=el(s,'line',{y1:20,y2:310,stroke:'#918D90','stroke-dasharray':'5 4'});
+ const up=()=>{const t=$('#age').value/100;ln.setAttribute('x1',X(t));ln.setAttribute('x2',X(t));
+  const f=h2=>(100*Math.pow(.5,t/h2)).toFixed(1).replace('.',',');
+  $('#dfb').innerHTML='Za '+t.toFixed(2).replace('.',',')+' mld. let zbývá <b>'+f(4.468)+' %</b> původního ²³⁸U ('+(t/4.468).toFixed(1).replace('.',',')+' poločasu) a <b>'+f(.704)+' %</b> ²³⁵U ('+(t/.704).toFixed(1).replace('.',',')+' poločasu).'};
+ $('#age').addEventListener('input',up);up()}
+
+// 4 kyslík (naměřená data, Uveges a kol. 2023)
+{const s=$('#ox'),X=a=>55+(3.8-a)/2*525,Y=v=>310-(v+5)/20*290;
+ el(s,'path',{d:'M55 20V310H580',stroke:'#9aa',fill:'none'});
+ for(let a=3.8;a>=1.79;a-=.4)el(s,'text',{x:X(a),y:326,'text-anchor':'middle'},a.toFixed(1));
+ for(let v=-5;v<=15;v+=5)el(s,'text',{x:48,y:Y(v)+4,'text-anchor':'end'},v);
+ el(s,'line',{x1:55,x2:580,y1:Y(0),y2:Y(0),stroke:'#ccc','stroke-dasharray':'4 4'});
+ el(s,'text',{x:317,y:346,'text-anchor':'middle'},'stáří (miliardy let před dneškem)');el(s,'text',{x:14,y:165,transform:'rotate(-90 14 165)','text-anchor':'middle'},'Δ³³S (‰)');
+ const O=[1832,0,1832,1,1878,-1,1878,0,1878,1,1900,0,1900,1,1904,-1,1904,0,1920,0,1920,1,1936,-1,1936,0,1973,0,1973,1,1973,2,1973,3,2000,0,2000,1,2014,0,2014,1,2014,2,2023,0,2042,-1,2042,0,2042,1,2075,0,2075,1,2090,0,2090,3,2100,0,2135,0,2135,1,2150,0,2161,0,2162,0,2166,0,2170,-2,2170,0,2171,-2,2171,0,2172,-2,2172,0,2173,-1,2173,0,2174,-1,2174,0,2200,-1,2200,1,2200,2,2200,3,2200,4,2200,5,2200,6,2216,0,2216,1,2219,-1,2219,0,2219,1,2250,1,2250,3,2252,-1,2252,0,2252,1,2252,2,2252,3,2252,5,2252,7,2252,9,2252,13,2252,14,2252,27,2256,0,2256,1,2256,2,2256,3,2256,4,2256,5,2256,6,2256,7,2256,8,2256,9,2256,10,2256,11,2256,12,2256,13,2256,14,2256,15,2256,16,2286,-2,2286,-1,2286,0,2286,1,2286,2,2286,3,2286,4,2286,5,2286,6,2286,7,2286,10,2286,11,2286,13,2286,14,2286,16,2286,19,2286,21,2286,29,2308,-1,2308,0,2308,1,2308,2,2313,-2,2313,-1,2313,0,2313,1,2313,2,2321,0,2322,0,2323,0,2325,0,2325,1,2326,3,2326,6,2326,7,2326,8,2326,9,2326,10,2326,11,2326,12,2330,0,2331,1,2338,0,2342,1,2344,1,2349,1,2350,2,2372,-2,2372,-1,2372,0,2372,1,2372,2,2372,3,2372,4,2372,5,2372,6,2372,7,2372,8,2372,9,2372,10,2372,11,2372,12,2372,13,2372,14,2372,15,2372,16,2372,17,2372,18,2372,19,2372,20,2372,21,2372,22,2372,23,2372,24,2372,25,2372,26,2372,27,2372,29,2372,30,2372,31,2372,32,2372,34,2372,36,2372,37,2372,38,2372,39,2372,40,2372,41,2372,42,2372,46,2372,47,2372,49,2372,50,2372,51,2372,52,2372,53,2372,55,2372,58,2372,59,2372,60,2372,62,2372,63,2372,64,2372,65,2372,67,2372,71,2372,72,2372,73,2372,74,2372,75,2372,82,2372,88,2378,5,2379,-3,2379,-2,2379,-1,2379,0,2379,1,2379,2,2379,3,2379,4,2379,5,2379,6,2379,7,2379,8,2379,9,2381,7,2382,2,2382,8,2383,6,2385,8,2385,12,2387,13,2387,14,2388,7,2388,8,2388,12,2390,2,2390,6,2394,0,2394,1,2394,2,2394,4,2395,-6,2395,-5,2395,-4,2395,-3,2395,-2,2395,-1,2395,0,2395,1,2395,2,2395,3,2395,4,2395,5,2395,6,2395,7,2395,8,2395,9,2395,10,2395,11,2395,12,2395,13,2395,14,2395,16,2395,17,2395,19,2400,0,2415,-10,2415,-5,2415,-3,2415,-2,2415,-1,2415,0,2415,1,2415,2,2415,3,2415,4,2415,5,2415,6,2415,7,2415,8,2415,9,2415,10,2415,11,2415,12,2415,13,2415,14,2415,15,2415,16,2415,17,2415,18,2415,19,2415,21,2415,22,2415,23,2420,1,2423,-48,2423,-34,2423,-33,2423,-32,2423,-31,2423,-29,2423,-28,2423,-25,2423,-22,2423,-20,2423,-19,2423,-18,2423,-16,2423,-15,2423,-14,2423,-13,2423,-10,2423,-9,2423,-8,2423,-7,2423,-6,2423,-5,2423,-4,2423,-3,2423,-2,2423,-1,2423,0,2423,1,2423,2,2423,3,2423,4,2423,5,2423,6,2423,7,2423,8,2423,9,2423,10,2423,11,2423,12,2423,13,2423,14,2423,15,2423,16,2423,17,2423,18,2423,19,2423,20,2423,21,2423,22,2423,23,2423,24,2423,25,2423,26,2423,27,2423,28,2423,29,2423,30,2423,31,2423,32,2423,33,2423,34,2423,35,2423,36,2435,1,2437,-4,2439,1,2440,-4,2440,-2,2440,0,2440,1,2450,12,2450,20,2454,-36,2454,-24,2454,-16,2454,-9,2454,-8,2454,-4,2454,-3,2454,-2,2454,-1,2454,0,2454,1,2454,2,2454,3,2454,4,2454,5,2454,6,2454,7,2454,8,2454,9,2454,10,2454,11,2454,12,2454,14,2454,15,2454,16,2454,17,2454,19,2454,21,2454,22,2454,23,2454,24,2454,31,2454,39,2454,44,2454,45,2454,46,2454,54,2454,85,2454,100,2454,102,2454,117,2463,-10,2463,-3,2463,-2,2463,-1,2463,0,2463,1,2463,2,2463,3,2463,4,2473,-4,2473,-3,2473,-2,2473,-1,2473,0,2473,3,2478,-17,2478,-15,2478,-11,2478,-8,2478,-6,2478,-5,2478,-3,2478,0,2481,-12,2481,-11,2481,-10,2481,-9,2481,-8,2481,-7,2481,-6,2481,-5,2481,-4,2481,-3,2481,-1,2490,3,2490,4,2490,7,2490,8,2490,10,2490,17,2490,19,2490,20,2490,23,2490,24,2490,25,2490,37,2500,-31,2500,-30,2500,-29,2500,-27,2500,-25,2500,-24,2500,-21,2500,-20,2500,-19,2500,-18,2500,-17,2500,-16,2500,-15,2500,-14,2500,-13,2500,-12,2500,-11,2500,-9,2500,-8,2500,-7,2500,-6,2500,-5,2500,-4,2500,-3,2500,-2,2500,-1,2500,0,2500,1,2500,2,2500,3,2500,4,2500,5,2500,7,2500,16,2500,25,2500,28,2505,51,2508,-49,2508,-31,2508,-29,2508,-28,2508,-27,2508,-26,2508,-25,2508,-24,2508,-23,2508,-22,2508,-21,2508,-20,2508,-19,2508,-18,2508,-17,2508,-16,2508,-15,2508,-14,2508,-13,2508,-12,2508,-11,2508,-10,2508,-9,2508,-8,2508,-7,2508,-6,2508,-5,2508,-4,2508,-3,2508,-2,2508,-1,2508,0,2508,1,2508,2,2508,3,2508,4,2508,5,2508,6,2508,7,2508,8,2508,9,2508,10,2508,11,2508,12,2508,13,2508,14,2508,15,2508,16,2508,17,2508,18,2508,19,2508,20,2508,21,2508,22,2508,23,2508,24,2508,25,2508,26,2508,27,2508,28,2508,29,2508,30,2508,31,2508,32,2508,33,2508,34,2508,35,2508,36,2508,37,2508,38,2508,39,2508,40,2508,41,2508,42,2508,43,2508,44,2508,45,2508,46,2508,47,2508,48,2508,49,2508,50,2508,51,2508,52,2508,53,2508,54,2508,55,2508,56,2508,57,2508,58,2508,59,2508,61,2508,63,2508,65,2508,69,2508,70,2508,71,2508,72,2508,74,2508,76,2508,78,2508,80,2508,81,2508,82,2508,83,2508,84,2508,87,2508,88,2508,89,2508,90,2508,93,2508,94,2508,95,2508,96,2508,97,2508,98,2508,99,2508,100,2508,101,2508,102,2508,103,2508,104,2508,105,2508,106,2508,109,2508,110,2508,111,2508,112,2508,113,2508,115,2508,116,2508,118,2508,119,2508,120,2508,125,2508,128,2508,136,2516,44,2516,45,2516,46,2518,32,2518,54,2518,61,2521,-9,2521,-8,2521,-7,2521,-6,2521,-5,2521,-4,2521,-3,2521,-2,2521,-1,2521,0,2521,1,2521,2,2521,3,2521,5,2521,6,2521,8,2521,9,2521,10,2521,11,2521,12,2521,13,2521,14,2521,15,2521,16,2521,17,2521,18,2521,19,2521,20,2521,21,2521,22,2521,23,2521,24,2521,25,2521,26,2521,27,2521,29,2521,30,2521,32,2521,34,2521,35,2521,36,2521,37,2521,38,2521,39,2521,40,2521,41,2521,42,2521,43,2521,44,2521,45,2521,48,2521,49,2521,52,2521,53,2521,54,2521,55,2521,56,2521,57,2521,58,2521,60,2521,62,2521,64,2521,65,2521,67,2521,70,2521,71,2521,72,2521,73,2521,74,2521,76,2521,78,2521,79,2521,80,2521,81,2521,82,2521,83,2521,85,2521,87,2521,89,2521,90,2521,91,2521,92,2521,93,2521,94,2521,95,2521,101,2521,112,2525,10,2528,-4,2528,-2,2528,-1,2528,1,2530,-9,2530,-4,2530,-2,2530,-1,2530,0,2534,-7,2534,-3,2534,2,2534,3,2534,4,2534,5,2534,7,2534,11,2534,19,2534,25,2538,5,2538,6,2538,8,2538,10,2538,12,2538,19,2538,20,2538,23,2538,26,2538,29,2538,34,2538,36,2538,38,2538,49,2538,50,2538,51,2538,52,2538,55,2538,58,2538,63,2538,68,2538,74,2538,76,2538,79,2538,82,2538,85,2538,87,2538,91,2538,95,2538,101,2538,103,2540,0,2540,8,2540,12,2550,-12,2550,-8,2550,-7,2550,-6,2550,-4,2550,-2,2550,-1,2550,0,2550,1,2550,2,2550,3,2550,4,2550,5,2550,6,2550,7,2550,9,2550,11,2550,16,2550,17,2550,23,2550,24,2550,25,2552,8,2552,10,2552,13,2552,15,2552,16,2552,17,2552,18,2552,19,2552,22,2552,23,2552,25,2552,26,2552,27,2552,28,2552,30,2552,31,2552,32,2552,33,2552,36,2552,37,2552,39,2552,40,2552,41,2552,43,2552,44,2552,45,2552,46,2552,47,2552,48,2552,49,2552,51,2552,52,2552,53,2552,54,2552,56,2552,59,2552,61,2552,62,2552,64,2552,66,2552,68,2552,70,2552,73,2554,-23,2554,-22,2554,-21,2554,-20,2554,-19,2554,-18,2554,-16,2554,-8,2554,-7,2554,-6,2554,-5,2554,-4,2554,-3,2554,-1,2554,1,2554,2,2554,3,2554,4,2554,5,2554,6,2554,9,2554,10,2554,12,2554,13,2554,14,2554,15,2554,16,2554,18,2554,19,2554,21,2554,22,2554,23,2554,24,2554,25,2554,27,2554,28,2554,29,2554,30,2554,34,2554,35,2554,36,2554,37,2554,38,2554,39,2554,40,2554,41,2554,42,2554,45,2554,46,2554,47,2554,48,2554,49,2554,50,2554,51,2554,52,2554,53,2554,54,2554,55,2554,56,2554,57,2554,58,2554,59,2554,60,2554,61,2554,62,2554,63,2554,64,2554,65,2554,66,2554,67,2554,68,2554,72,2554,73,2554,75,2554,77,2554,80,2554,81,2554,82,2554,84,2554,85,2554,89,2554,91,2554,93,2560,28,2563,-5,2563,-4,2563,-2,2563,-1,2563,2,2563,5,2563,6,2563,9,2563,10,2563,12,2563,14,2563,16,2563,20,2563,46,2565,-12,2565,-11,2565,-10,2565,-9,2565,-8,2565,-7,2565,6,2565,9,2565,12,2565,25,2565,27,2565,28,2565,30,2565,33,2570,-1,2570,0,2570,2,2570,3,2570,6,2570,73,2571,8,2573,5,2574,13,2575,44,2578,16,2580,96,2581,-13,2581,-12,2581,-10,2581,-9,2581,-8,2581,-6,2581,-4,2581,-3,2581,6,2581,8,2581,12,2581,23,2581,35,2584,-12,2584,-7,2584,-5,2584,-2,2584,0,2584,2,2584,4,2584,8,2584,39,2588,5,2590,8,2596,15,2596,28,2596,29,2596,33,2596,37,2596,45,2597,-20,2597,-19,2597,-17,2597,-12,2597,7,2597,13,2597,14,2597,27,2597,38,2597,40,2597,56,2597,60,2598,-3,2598,6,2598,15,2598,20,2598,23,2598,26,2598,27,2598,30,2598,31,2598,32,2598,42,2598,45,2598,46,2598,47,2598,48,2598,54,2598,66,2598,68,2598,69,2598,72,2598,79,2598,100,2600,21,2615,-20,2615,-17,2615,-14,2615,-12,2615,-11,2615,-10,2615,-9,2615,-8,2615,-7,2615,-6,2615,-5,2615,-4,2615,-3,2615,-2,2615,-1,2615,2,2615,5,2615,6,2615,8,2615,9,2615,11,2615,12,2615,13,2615,14,2615,15,2615,16,2615,17,2615,18,2615,19,2615,20,2615,21,2615,22,2615,23,2615,24,2615,26,2615,27,2615,28,2615,29,2615,30,2615,31,2615,32,2615,33,2615,34,2615,35,2615,36,2615,38,2615,39,2615,40,2615,41,2615,42,2615,43,2615,44,2615,45,2615,46,2615,47,2615,48,2615,49,2615,50,2615,51,2615,52,2615,54,2615,55,2615,56,2615,57,2615,58,2615,59,2615,60,2615,61,2615,62,2615,63,2615,64,2615,65,2615,66,2615,67,2615,68,2615,69,2615,70,2615,71,2615,72,2615,74,2615,75,2615,78,2615,79,2615,80,2615,82,2615,83,2615,85,2615,86,2615,87,2615,88,2615,89,2615,90,2615,92,2615,94,2615,96,2615,99,2615,100,2615,101,2615,102,2615,104,2623,20,2623,26,2624,-9,2624,3,2624,31,2625,18,2625,19,2625,23,2625,30,2626,-25,2626,-24,2626,22,2627,29,2628,23,2628,29,2628,40,2629,-20,2629,-11,2629,-5,2629,-4,2629,2,2629,44,2629,49,2630,11,2630,12,2632,4,2634,-9,2634,-7,2634,-6,2634,-5,2634,-4,2634,-2,2634,1,2634,2,2634,3,2634,4,2634,5,2634,6,2634,7,2634,8,2634,9,2634,10,2634,11,2634,12,2634,16,2634,20,2635,-1,2635,4,2638,26,2638,28,2640,46,2640,81,2641,28,2641,34,2641,62,2642,-14,2642,-13,2642,-12,2642,-8,2642,-5,2642,-4,2642,-3,2642,-2,2642,-1,2642,1,2642,2,2642,6,2642,8,2642,9,2642,12,2642,14,2642,15,2642,16,2642,18,2642,19,2642,22,2642,23,2642,27,2642,30,2642,36,2642,41,2642,46,2644,36,2646,78,2647,8,2650,-8,2650,-5,2650,16,2650,19,2650,43,2650,48,2650,58,2653,15,2653,16,2653,31,2660,1,2660,43,2661,-1,2661,7,2661,14,2661,15,2661,17,2661,18,2661,22,2661,24,2661,28,2661,31,2661,34,2661,38,2661,42,2661,44,2661,46,2661,59,2663,-1,2663,0,2663,1,2663,2,2665,34,2668,-10,2668,-9,2668,-8,2668,-7,2668,-6,2668,-5,2668,-4,2668,-3,2668,-2,2668,-1,2668,0,2668,1,2668,2,2668,3,2668,4,2668,5,2668,6,2668,11,2668,12,2668,13,2668,14,2668,15,2668,16,2668,17,2668,18,2668,19,2668,40,2670,-1,2672,-25,2672,-23,2672,-22,2672,-21,2672,-19,2672,-18,2672,-16,2672,-15,2672,-13,2672,-12,2672,-11,2672,-10,2672,-9,2672,-6,2672,-3,2672,-2,2672,0,2672,7,2672,8,2672,9,2672,10,2672,13,2672,14,2672,17,2672,18,2672,24,2672,31,2672,34,2672,35,2672,36,2674,36,2681,0,2681,10,2690,-16,2690,-12,2690,-10,2690,-9,2690,-8,2690,-7,2690,-6,2690,-5,2690,-4,2690,-3,2690,-2,2690,-1,2690,0,2690,1,2690,2,2690,3,2690,4,2690,6,2690,7,2690,8,2690,9,2690,10,2690,11,2690,13,2690,15,2690,16,2690,17,2690,18,2690,19,2690,20,2690,21,2690,22,2690,23,2690,24,2690,25,2690,26,2690,27,2690,28,2690,29,2690,30,2690,31,2690,41,2690,44,2690,47,2690,62,2692,-9,2692,-7,2692,-6,2692,-4,2692,-3,2692,-2,2692,-1,2692,0,2692,1,2692,2,2692,3,2692,4,2692,5,2692,7,2692,8,2692,9,2692,10,2692,11,2692,12,2692,13,2692,14,2692,23,2692,24,2692,26,2692,30,2693,-1,2693,1,2693,7,2695,6,2695,7,2695,8,2695,9,2695,10,2695,11,2695,12,2695,13,2695,14,2695,15,2695,16,2695,17,2695,18,2695,19,2695,20,2695,21,2695,23,2695,24,2695,25,2695,26,2695,27,2695,28,2695,29,2695,36,2695,37,2695,38,2695,39,2695,40,2695,42,2695,43,2695,44,2695,45,2695,48,2697,7,2697,9,2697,32,2700,3,2700,8,2700,9,2700,11,2700,19,2700,20,2700,22,2700,23,2700,32,2703,-17,2703,-16,2703,-15,2703,-14,2703,-13,2703,-12,2703,-11,2703,-10,2703,-9,2703,-8,2703,-7,2703,-6,2703,-5,2703,-4,2703,-3,2703,-2,2703,0,2703,1,2703,2,2703,3,2703,4,2703,6,2703,30,2703,31,2703,32,2703,51,2703,53,2703,55,2703,57,2703,62,2705,7,2710,1,2714,-5,2714,-1,2714,0,2714,1,2714,2,2714,3,2714,4,2714,5,2714,6,2714,7,2714,9,2714,10,2714,11,2714,12,2714,13,2714,15,2714,16,2714,17,2714,18,2714,19,2714,21,2714,23,2714,25,2714,26,2714,34,2714,37,2714,38,2715,-1,2715,0,2715,1,2715,2,2715,3,2715,4,2715,5,2715,6,2715,7,2715,8,2715,9,2715,10,2715,11,2715,12,2715,13,2715,17,2715,20,2720,2,2720,4,2720,5,2720,7,2720,8,2720,9,2720,11,2720,12,2720,14,2720,15,2721,-2,2721,0,2721,1,2721,2,2721,4,2721,5,2721,6,2721,7,2721,8,2721,9,2721,10,2721,11,2721,16,2722,3,2723,-4,2723,0,2724,-5,2724,-4,2724,-3,2724,-2,2724,-1,2724,0,2724,1,2724,2,2724,3,2724,4,2724,9,2725,4,2728,-1,2739,-5,2739,-4,2739,-2,2739,-1,2739,0,2739,1,2740,-15,2740,-12,2740,-11,2740,-8,2740,2,2740,8,2740,10,2750,-7,2750,-3,2750,9,2750,11,2750,14,2750,15,2750,20,2754,-6,2754,-4,2754,-2,2754,-1,2754,0,2754,1,2754,2,2754,3,2754,4,2754,6,2760,3,2763,-7,2763,-6,2763,-5,2763,-4,2763,-3,2763,-2,2763,-1,2763,0,2763,1,2763,2,2763,3,2763,4,2763,5,2763,9,2763,10,2763,11,2763,12,2763,16,2763,18,2763,19,2763,22,2763,24,2763,25,2763,26,2763,28,2763,31,2763,33,2763,34,2775,-2,2775,-1,2775,0,2775,1,2780,-21,2780,-16,2780,-12,2780,-10,2780,-9,2780,-8,2780,-7,2780,-5,2780,-3,2780,-2,2780,-1,2780,0,2780,1,2780,2,2780,4,2780,5,2780,6,2780,7,2780,8,2780,12,2780,18,2780,20,2850,-5,2850,-4,2850,-1,2850,0,2850,1,2860,-12,2860,-11,2860,-10,2860,0,2860,24,2860,38,2860,39,2870,-1,2870,2,2870,3,2870,4,2870,6,2875,-1,2875,0,2875,1,2875,2,2900,0,2911,-5,2911,-2,2911,-1,2911,1,2911,2,2911,4,2916,-24,2916,-23,2916,-14,2916,-13,2916,-12,2916,-11,2916,-5,2916,-4,2916,-3,2916,-2,2916,-1,2916,0,2916,1,2916,2,2916,3,2916,4,2916,6,2920,-8,2920,-7,2920,-6,2920,-5,2920,-4,2920,-3,2920,-2,2920,0,2920,1,2920,2,2920,3,2920,4,2920,5,2920,8,2920,9,2920,11,2920,12,2920,14,2940,-40,2940,-31,2940,-20,2940,-18,2940,-14,2940,-12,2940,-11,2940,-7,2940,-6,2940,-5,2940,-4,2940,-3,2940,-2,2940,-1,2940,0,2940,1,2940,2,2940,3,2940,4,2940,5,2940,6,2940,7,2940,9,2940,10,2940,12,2940,13,2941,1,2950,1,2950,2,2958,-5,2958,-3,2958,-2,2958,-1,2958,0,2958,1,2958,2,2958,6,2960,0,2960,1,2960,2,2960,3,2960,4,2960,5,2960,6,2960,9,2960,10,2960,11,2960,12,2960,13,2960,14,2960,15,2960,17,2960,19,2965,-1,2965,13,2985,0,2985,5,3000,-5,3000,-3,3018,-17,3018,-4,3018,-3,3018,-2,3018,0,3018,1,3018,2,3018,4,3018,5,3018,8,3018,13,3028,-9,3028,-8,3028,-7,3028,-6,3028,-5,3028,-4,3028,-3,3028,-2,3028,-1,3028,0,3028,6,3028,11,3044,-1,3044,0,3044,2,3044,4,3044,7,3044,16,3080,-1,3080,0,3080,1,3080,2,3190,-11,3190,-9,3190,-8,3190,-7,3190,-6,3190,-5,3190,-4,3190,-3,3190,-2,3190,-1,3190,0,3190,1,3190,2,3190,4,3195,-8,3195,-6,3195,-5,3195,-4,3195,-3,3195,-2,3195,-1,3195,0,3195,1,3195,2,3195,26,3200,0,3200,4,3220,-5,3220,-4,3220,-3,3220,-2,3220,-1,3220,0,3220,1,3220,2,3220,3,3220,4,3236,-7,3236,-6,3236,-4,3236,-3,3236,-2,3236,-1,3236,0,3236,1,3236,2,3236,3,3236,4,3236,5,3236,6,3236,7,3236,8,3236,9,3236,10,3236,11,3236,12,3236,13,3236,14,3236,15,3236,18,3236,19,3236,20,3236,21,3242,-7,3242,-6,3242,-5,3242,-4,3242,-3,3245,-11,3245,-10,3245,-9,3245,-8,3245,-7,3245,-6,3245,-5,3245,-4,3245,-3,3245,-2,3245,-1,3245,0,3245,1,3245,2,3245,3,3245,4,3245,5,3245,6,3245,7,3245,8,3245,9,3245,10,3245,11,3245,12,3245,13,3245,14,3245,15,3245,16,3245,17,3245,18,3245,19,3245,20,3245,21,3245,22,3245,23,3245,24,3245,27,3245,31,3245,43,3245,45,3245,61,3245,64,3245,66,3245,70,3245,85,3245,92,3245,108,3245,120,3245,125,3245,143,3250,4,3250,5,3260,-6,3260,-5,3260,-4,3295,-4,3295,-3,3295,-2,3295,-1,3295,0,3295,1,3295,2,3295,3,3295,4,3295,5,3295,6,3295,7,3295,9,3295,10,3295,11,3295,12,3295,13,3295,14,3295,15,3295,16,3295,17,3295,18,3295,19,3295,20,3295,21,3295,22,3295,23,3295,24,3295,25,3295,26,3295,27,3295,29,3295,36,3295,39,3295,40,3295,41,3295,42,3337,-13,3337,-12,3337,-11,3337,-10,3337,-6,3337,-1,3337,0,3337,1,3337,3,3337,13,3337,14,3350,-6,3350,-5,3350,-4,3350,2,3350,6,3350,8,3350,9,3350,11,3350,13,3352,-1,3352,0,3352,1,3388,-16,3388,-9,3388,-7,3388,-6,3388,-5,3388,-4,3388,-3,3388,-2,3388,-1,3388,0,3388,1,3388,5,3388,9,3388,13,3388,14,3390,-4,3390,-2,3390,0,3390,1,3390,3,3390,4,3390,5,3390,6,3390,7,3390,10,3390,13,3390,15,3390,16,3390,21,3410,-10,3410,-9,3410,-4,3435,-13,3435,-12,3435,-10,3435,-9,3435,-5,3435,-4,3450,-13,3481,-14,3481,-13,3481,-12,3481,-11,3481,-10,3481,-9,3481,-8,3481,-7,3481,-6,3481,-5,3481,-4,3481,-3,3481,-2,3481,-1,3481,0,3481,1,3481,3,3481,12,3481,18,3481,21,3481,24,3481,25,3481,26,3481,27,3481,28,3481,29,3481,32,3481,34,3481,36,3481,37,3481,38,3481,41,3490,-14,3490,-13,3490,-12,3490,-11,3490,-10,3490,-9,3490,-8,3490,-7,3490,-6,3490,-5,3490,-4,3490,-3,3490,-2,3490,-1,3490,0,3490,1,3490,2,3490,3,3490,4,3490,5,3490,6,3490,7,3490,8,3490,9,3490,10,3490,11,3490,12,3490,13,3490,14,3490,15,3490,16,3490,17,3490,18,3490,19,3490,21,3490,23,3490,26,3490,28,3490,29,3490,34,3490,35,3490,36,3490,37,3490,40,3490,45,3490,50,3490,61,3528,-18,3528,-16,3528,-14,3528,-13,3528,-12,3528,-11,3528,-10,3528,-9,3528,-8,3528,-7,3528,-6,3528,-5,3528,-4,3528,-3,3528,-2,3528,-1,3528,0,3528,1,3528,2,3528,4,3642,7,3642,8,3642,9,3642,10,3710,2,3710,3,3710,5,3710,13,3710,14,3710,15,3710,19,3710,20,3710,26,3710,28,3710,31,3725,-6,3725,-4,3725,-3,3725,-2,3725,-1,3725,0,3725,1,3725,2,3725,3,3750,-2,3750,-1,3750,1,3750,2,3750,3,3750,6,3750,8,3750,10,3750,11,3750,12,3750,13,3750,14,3750,15,3750,16,3750,17,3750,18,3750,19,3750,20,3750,21,3750,22,3750,23,3750,24,3750,25,3750,29,3750,30,3750,31,3750,32,3750,34,3770,11,3770,12,3800,-7,3800,0];let d='';for(let i=0;i<O.length;i+=2)d+='M'+X(O[i]/1000).toFixed(1)+' '+Y(O[i+1]/10).toFixed(1)+'h0';
+ el(s,'path',{d,stroke:'#449133','stroke-width':4,'stroke-linecap':'round','stroke-opacity':.55,fill:'none'});
+ const ln=el(s,'line',{y1:20,y2:310,stroke:'#E079B8','stroke-width':2.5});
+ const up=()=>{const a=3.8-$('#ot').value/100;ln.setAttribute('x1',X(a));ln.setAttribute('x2',X(a));
+  $('#ofb').innerHTML='Tvá hranice: <b>'+a.toFixed(2)+'</b> mld. let'+(a>=2.28&&a<=2.42?' ✅ Tady velká frakcionace mizí.':'')};
+ $('#ot').oninput=up;up()}
+
+// 5 UPGMA
+const N=['S. cerevisiae','Lemna minor','E. coli','B. firmus','M. thermoautotr.','M. ruminantium'];
+const D=[[0,.29,.05,.08,.11,.11],[.29,0,.10,.06,.10,.10],[.05,.10,0,.25,.11,.12],[.08,.06,.25,0,.11,.13],[.11,.10,.11,.11,0,.51],[.11,.10,.12,.13,.51,0]];
+let C,M2;
+const sim=(a,b)=>a.l.reduce((s,i)=>s+b.l.reduce((t,j)=>t+D[i][j],0),0)/(a.l.length*b.l.length);
+const TX=v=>150+(.6-v)/.6*430;
+function reset(){C=N.map((n,i)=>({l:[i],n,y:25+i*42,v:.6}));const t=$('#tree');t.innerHTML='';C.forEach(c=>el(t,'text',{x:5,y:c.y+4,'font-style':'italic'},c.n));
+ for(let v=.6;v>=-.001;v-=.1)el(t,'text',{x:TX(v),y:264,'text-anchor':'middle'},Math.abs(v).toFixed(1));$('#tfb').textContent='Začni nejpodobnější dvojicí.';$('#tsum').hidden=true;table()}
+function table(){const d=$('#mx');if(C.length<2){d.innerHTML='';return}
+ const lab=c=>c.l.map(i=>i+1).join('+');
+ let h='<table><tr><th></th>'+C.map(c=>'<th>'+lab(c)+'</th>').join('')+'</tr>';
+ C.forEach((a,i)=>{h+='<tr><th>'+lab(a)+'</th>'+C.map((b,j)=>j<i?'<td class="pick" data-i="'+i+'" data-j="'+j+'">'+sim(a,b).toFixed(2)+'</td>':'<td></td>').join('')+'</tr>'});
+ d.innerHTML=h+'</table><small>'+N.map((n,i)=>(i+1)+' = <i>'+n+'</i>').join(', ')+'</small>';
+ d.querySelectorAll('.pick').forEach(td=>td.onclick=()=>join(+td.dataset.i,+td.dataset.j))}
+function join(i,j){let max=0;C.forEach((a,x)=>C.forEach((b,y)=>{if(y<x)max=Math.max(max,sim(a,b))}));
+ const a=C[i],b=C[j],v=sim(a,b);if(v<max-1e-9){$('#tfb').textContent='Existuje podobnější dvojice. Hledej nejvyšší číslo.';return}
+ const t=$('#tree'),x=TX(v);el(t,'path',{d:'M'+TX(a.v)+' '+a.y+'H'+(x+8)+'Q'+x+' '+a.y+' '+x+' '+(a.y+(b.y>a.y?8:-8))+'V'+(b.y+(a.y>b.y?8:-8))+'Q'+x+' '+b.y+' '+(x+8)+' '+b.y+'H'+TX(b.v),stroke:'#449133','stroke-width':2.5,fill:'none'});
+ const n={l:a.l.concat(b.l),y:(a.y+b.y)/2,v};C=C.filter((_,k)=>k!==i&&k!==j);C.push(n);C.sort((p,q)=>p.y-q.y);
+ $('#tfb').textContent=C.length>1?'Spojeno při S_AB = '+v.toFixed(2)+'. Pokračuj.':'Hotovo. Kolik hlavních linií ve stromu vidíš? Spoje mezi nimi leží velmi blízko u sebe, pořadí jejich větvení proto z těchto dat spolehlivě neurčíš. Strom také není zakořeněný.';table();$('#tsum').hidden=C.length>1}
+$('#treset').onclick=reset;reset();
+
+// tip před stanicí
+const P=[['Jak starý je podle tebe vesmír?',['asi 6 mld. let','asi 14 mld. let','asi 100 mld. let'],'Stáří vesmíru je asi 13,8 mld. let (Planck).'],
+['Lze zjistit složení hvězdy bez vzorku?',['ano','ne','jen u Slunce'],'Ano, ze spektrálních čar.'],
+['Jak stará je Sluneční soustava?',['asi 450 mil. let','asi 4,6 mld. let','asi 14 mld. let'],'Asi 4,567 mld. let.'],
+['Kdy se v atmosféře začal hromadit kyslík?',['hned po vzniku Země','asi před 2,4 mld. let','asi před 500 mil. let'],'Zhruba před 2,4 až 2,3 mld. let.'],
+['Čemu je kvasinka příbuznější?',['okřehku','bakterii E. coli','oběma stejně'],'Okřehku, oba patří mezi eukaryota.']];
+P.forEach(([q,o,res],i)=>{const s=secs[i],d=document.createElement('div');d.className='fb';d.innerHTML='<b>Nejdřív tipni:</b> '+q+'<div class="row"></div>';s.insertBefore(d,s.querySelector('h2').nextSibling);
+ const back=document.createElement('div');back.className='fb';back.hidden=true;s.appendChild(back);let tip=null,done=false;
+ const show2=()=>{if(!done)return;back.hidden=false;back.innerHTML='<b>Zpátky k tipu.</b> '+(tip?'Tipoval(a) jsi: '+tip+'. ':'Tentokrát bez tipu. ')+res};
+ o.forEach(t=>btn(d.querySelector('.row'),t,b=>{tip=t;d.querySelectorAll('button').forEach(y=>{y.disabled=true});b.classList.add('on')}));
+ s.querySelector('.quiz').addEventListener('click',()=>{done=[...s.querySelectorAll('.quiz .q')].every(x=>x.querySelector('button:disabled'));show2()})});
+
+// časová osa
+const TL=[['Vznik vesmíru',13.8,13,14.6,'13,8'],['Vznik Sluneční soustavy',4.567,4.4,4.7,'4,57'],['Nejstarší stopy života (stromatolity)',3.48,3.4,3.8,'asi 3,5'],['Vzestup kyslíku',2.35,2.2,2.5,'2,4–2,3'],['Nejstarší jisté fosilie eukaryot',1.65,1.5,1.9,'asi 1,65']];
+TL.forEach((e,i)=>{const p=document.createElement('p');p.innerHTML='<label>'+e[0]+': <input id="tl'+i+'" inputmode="decimal" size="6" style="font:inherit"> mld. let</label>';$('#tl').appendChild(p)});
+$('#tlgo').onclick=()=>{const v=TL.map((e,i)=>parseFloat($('#tl'+i).value.replace(',','.'))),f=$('#tlfb');f.hidden=false;
+ if(v.some(x=>!(x>0&&x<=20))){f.textContent='Doplň všech pět hodnot (čísla od 0 do 20).';return}
+ f.innerHTML=TL.map((e,i)=>(v[i]>=e[2]&&v[i]<=e[3]?'✅ ':'❌ ')+(i+1)+'. '+e[0]+': '+e[4]+' mld. let').join('<br>')+'<br><br>Porovnej obě osy: která ukazuje lépe délku období a která rozliší události blízko sebe? O nejstarších stopách života se stále vedou spory.';
+ const s=$('#axis');s.innerHTML='';
+ [[80,'Lineární osa',a=>30+(14-a)/14*540,[14,10,5,0]],[230,'Logaritmická osa',a=>30+(Math.log10(20)-Math.log10(a))/(Math.log10(20)-Math.log10(.5))*540,[20,10,5,2,1,.5]]].forEach(([y,n,X,ticks])=>{
+  el(s,'text',{x:30,y:y-55},n+' (mld. let)');el(s,'line',{x1:30,x2:570,y1:y,y2:y,stroke:'#918D90','stroke-width':2});
+  ticks.forEach(t=>el(s,'text',{x:X(t),y:y+48,'text-anchor':'middle'},String(t).replace('.',',')));
+  TL.forEach((e,i)=>{el(s,'circle',{cx:X(e[1]),cy:y,r:6,fill:'#449133'});el(s,'text',{x:X(e[1]),y:y+(i%2?24:-14),'text-anchor':'middle'},i+1)})})};
+
+// nezlomitelné mezery po jednopísmenných předložkách a spojkách
+const w=document.createTreeWalker(document.querySelector('main'),NodeFilter.SHOW_TEXT);let n;
+while(n=w.nextNode())n.nodeValue=n.nodeValue.replace(/(^|[\s(])([ksvzouaiKSVZOUAI]) /g,'$1$2 ');
+})();
+</script>
+</body>
+</html>
